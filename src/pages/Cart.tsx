@@ -191,7 +191,7 @@ export default function Cart() {
                     <button
                       disabled={item._quantity <= 1}
                       onClick={() =>
-                        updateQuantity(item.id, item._quantity - 1)
+                        updateQuantity(item.productId, item._quantity - 1)
                       }
                     >
                       −
@@ -201,7 +201,7 @@ export default function Cart() {
 
                     <button
                       onClick={() =>
-                        updateQuantity(item.id, item._quantity + 1)
+                        updateQuantity(item.productId, item._quantity + 1)
                       }
                     >
                       +
@@ -210,7 +210,7 @@ export default function Cart() {
 
                   <button
                     className="remove-button"
-                    onClick={() => removeItem(item.id)}
+                    onClick={() => removeItem(item.productId)}
                   >
                     Eliminar
                   </button>
