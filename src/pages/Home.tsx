@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
+import { toast } from 'sonner';
 
 import { productService } from '../services/productService';
 import type { Product } from '../services/productService';
@@ -17,13 +18,41 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [cartCount, setCartCount] = useState(0);
+
+  const loadCartCount = useCallback(async () => {
+    if (!isAuthenticated) {
+      setCartCount(0);
+      return;
+    }
+
+    try {
+      const response = await cartService.getMyCart();
+      const cart = response.data;
+
+      const count = cart.items.reduce(
+        (total: number, item: { _quantity: number }) => total + item._quantity,
+        0,
+      );
+
+      setCartCount(count);
+    } catch (error) {
+      console.error('No fue posible consultar el carrito:', error);
+    }
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    const load = async () => {
+      await loadCartCount();
+    };
+
+    load();
+  }, [loadCartCount]);
 
   useEffect(() => {
     const loadProducts = async () => {
       try {
         const result = await productService.findAll();
-
-        console.log('PRODUCTOS RECIBIDOS EN HOME:', result);
 
         setProducts(result);
       } catch (error: unknown) {
@@ -52,7 +81,9 @@ export default function Home() {
     try {
       await cartService.addItem(product.id, 1);
 
-      setMessage(`${product.name} agregado al carrito correctamente.`);
+      await loadCartCount();
+
+      toast.success('¡Producto agregado al carrito!');
 
       setTimeout(() => setMessage(''), 2500);
     } catch (error: unknown) {
@@ -78,7 +109,7 @@ export default function Home() {
         <nav>
           <a href="#catalogo">Productos</a>
 
-          <Link to="/cart">Carrito</Link>
+          <Link to="/cart">Carrito({cartCount})</Link>
 
           {isAuthenticated ? (
             <>

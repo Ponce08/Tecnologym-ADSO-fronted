@@ -30,10 +30,6 @@ const fetchCartItems = async (): Promise<CartProduct[]> => {
   ]);
 
   const cart: CartData = cartResponse.data;
-  console.log(
-    'PRIMER ELEMENTO DEL CARRITO:',
-    JSON.stringify(cart.items[0], null, 2),
-  );
 
   return cart.items
     .map((item) => {
